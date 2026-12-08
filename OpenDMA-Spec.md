@@ -855,7 +855,7 @@ The `opendma:Annotation` aspect declares these properties:
 | `opendma:AnnotatedContent`       | Reference | Single | Optional | The content element this annotation applies to, or null for primary content element. Reference type: `opendma:ContentElement` |
 | `opendma:AnnotationData`         | Content   | Single | Optional | The native viewer specific data.                                                                                  |
 | `opendma:AnnotationFormat`       | String    | Single | Optional | The format of the native viewer specific data.                                                                    |
-| `opendma:PortableAnnotation`     | Content   | Single | Optional | Annotation in the OpenDMA Portable Annotation Format (OPAF)                                                       |
+| `opendma:PortableAnnotation`     | Content   | Single | Optional | An XFDF 3.0 document conforming to ISO 19444-1:2019 that represents the graphical annotations.                    |
 
 #### §34 Annotatable
 
