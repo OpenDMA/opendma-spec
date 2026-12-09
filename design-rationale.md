@@ -311,6 +311,14 @@ Primitives and boolean conjunctions for filter expressions are straight forward.
 OpenDMA intentionally does not introduce primitives for full-text, folder hierarchy or class constraints.
 Instead, these are separated into distinct conditions for class, scope, metadata filter, and fulltext.
 
+### Section III.3: OpenDMA Portable Search Template Format
+
+OPSTF reuses the Object Search Expression's JSON filter tree so that a client can open an existing query as a nested search form. A template author can designate individual predicate operands for user input and expose the full-text expression as a single field.
+
+The template author fixes the class or aspect to define the population of objects for which the search form was designed.
+
+Version 0.9 supports templates scoped to an author-selected container or folder tree. Allowing users to change scope would also require defining whether they can change the recursion setting and what clearing the folder selection means.
+
 ## Copyright and Licensing
 
 Copyright :copyright: 2008-present, xaldon Technologies GmbH

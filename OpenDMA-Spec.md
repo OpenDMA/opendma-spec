@@ -937,8 +937,8 @@ The `opendma:SearchTemplate` aspect declares these properties:
 | Property                            | Type      | Card   | Req/Opt  | Contents                                                                                                       |
 |:------------------------------------|:----------|:-------|:---------|:---------------------------------------------------------------------------------------------------------------|
 | `opendma:SearchTemplateName`        | String    | Single | Required | Display name of this search template                                                                           |
-| `opendma:SearchTemplateDescription` | String    | Single | Optional | Description of this search plate                                                                               |
-| `opendma:PortableSearchTemplate`    | Content   | Single | Required | Search Template in the OpenDMA Portable Search Template Format (OPSTF)                                         |
+| `opendma:SearchTemplateDescription` | String    | Single | Optional | Description of this search template                                                                            |
+| `opendma:PortableSearchTemplate`    | Content   | Single | Required | Search template in the OpenDMA Portable Search Template Format (OPSTF), defined in Section III.3               |
 
 ## Section III: OpenDMA search model
 
@@ -1944,6 +1944,90 @@ fulltext("draft") OR acme:Status = "draft"
 ```
 
 Such combinations are outside the portable OpenDMA Search Query model and may be exposed by an adaptor through an implementation-specific query language.
+
+### Section III.3: OpenDMA Portable Search Template Format
+
+#### §52 Template object
+
+The OpenDMA Portable Search Template Format (OPSTF) defines the content of `opendma:PortableSearchTemplate` (§39). A template is a JSON object based on the OpenDMA Object Search Expression (Section III.2). Instantiating a template with user input produces a query for the §40 Search operation in the `opendma:ose` query language. A stored search with concrete criteria can be saved and executed directly as an Object Search Expression.
+
+The query object, its members and its filter tree follow §§47–51, with the following additions:
+
+* A property predicate (§§50.2–50.3) may contain an `input` member governing its operands (§53). Editable operands may be omitted to represent fields with no initial value.
+* The query object may contain a `fulltextInput` member governing its `fulltext` expression (§54).
+
+Both members take a case-sensitive string value from the table in §53. Any other value or placement is invalid. The template author specifies the required `class`, any `scope` (including its `recursive` setting), the Boolean structure, and each predicate's operator and property. The user filling in a template can supply only the inputs designated by the template author. Each occurrence of a predicate has its own input, including when several predicates reference the same property.
+
+#### §53 Property predicate input
+
+| Mode       | Presentation and effect |
+| :--------- | :---------------------- |
+| `editable` | The UI must show the field or fields and allow the user to enter, change or clear their values. If all fields are unanswered, omit the predicate. |
+| `required` | The UI must show the field or fields and allow the user to change their values. Execution requires an answer as defined below. A qualifying default satisfies this requirement. |
+| `readonly` | The UI must show the predicate and any operands as fixed criteria. Retain the predicate when generating the query. |
+| `hidden`   | The UI must omit the entire predicate from the form. Retain the predicate when generating the query. |
+
+Omitting `input` selects `readonly`. A `readonly` or `hidden` predicate must be a complete §50 predicate apart from the optional `input` member. For `editable` and `required`, each supplied operand is the initial value of its field. All defaults and all user-supplied values must satisfy the type, cardinality and value rules of §§50.2–50.4. JSON `null` is invalid as an operand or list entry. An unanswered field is represented in the template by omitting its operand member.
+
+| Operation | Operand fields | Rule for instantiation |
+| :-------- | :------------- | :--------------------- |
+| `eq`, `lt`, `le`, `gt`, `ge`, `hasValue` | `value` | Use the supplied scalar. For a required string field, the string must contain at least one character. |
+| `in`, `hasAny` | `values` | Use the supplied non-empty array. Clearing all entries leaves the field unanswered. |
+| `between` | `lower`, `upper` | Use `between` when both bounds are supplied. With only `lower`, generate `ge` with that bound as `value`. With only `upper`, generate `le` with that bound as `value`. Either bound satisfies `required`; a supplied bound for a required string range must contain at least one character. |
+| `isNull`, `isEmpty` | None | Only `readonly` and `hidden` are valid. |
+
+The range conversions apply to editable and required ranges. A user who clears both bounds leaves the predicate unanswered. An unanswered required predicate prevents execution. The number `0` and the Boolean `false` are supplied values. For an optional string field, an explicitly supplied empty string is a literal value distinct from clearing the field.
+
+#### §54 Full-text input
+
+`fulltextInput` applies to the whole `fulltext` expression (§51). For `editable` or `required`, the UI must present a field for the expression. A supplied `fulltext` provides its initial value and must be a valid Section III.1 expression. Omitting `fulltext` starts the field unanswered.
+
+When the user leaves the field empty or supplies only whitespace (§42.3), an editable field produces no `fulltext` member and a required field prevents execution. Any other entered text must be a valid Section III.1 expression before execution.
+
+An explicit `readonly` or `hidden` mode requires a valid `fulltext` member. The UI must display a read-only expression and must conceal a hidden expression. Both are retained in the generated query. When `fulltextInput` is omitted, a supplied `fulltext` is read-only. When both members are omitted, there is no full-text criterion or prompt.
+
+#### §55 Generating the Object Search Expression
+
+Instantiate a copy of the template so that the stored defaults, prompts and filter structure remain available for reuse. Apply §§53–54 and remove the template-only members `input` and `fulltextInput`. Invalid input prevents execution. After omitting unanswered optional predicates, process the filter tree from the leaves toward the root:
+
+1. For `and` or `or`, keep the surviving children in their original order. With two or more children, retain the group. With one child, replace the group with that child. With no children, omit the group.
+2. For `not`, retain the negation of its surviving child. If its child was omitted, omit the `not` expression.
+3. If the root was omitted, omit the `filter` member from the query.
+
+The resulting query must satisfy Section III.2 before execution. The `class`, any `scope`, and all surviving restrictions apply according to §47.
+
+For example, the following template prompts for an invoice amount range, an optional supplier to exclude, and optional full-text input. The approval criterion is hidden:
+
+```json
+{
+  "class": "acme:Invoice",
+  "filter": {
+    "op": "and",
+    "args": [
+      { "op": "eq", "property": "acme:Status", "value": "approved", "input": "hidden" },
+      { "op": "between", "property": "acme:Amount", "input": "required" },
+      { "op": "not", "arg": { "op": "eq", "property": "acme:Supplier", "input": "editable" } }
+    ]
+  },
+  "fulltextInput": "editable"
+}
+```
+
+Entering only the upper bound `500`, leaving the supplier unanswered, and entering the full-text expression `annual report` produces this Object Search Expression:
+
+```json
+{
+  "class": "acme:Invoice",
+  "filter": {
+    "op": "and",
+    "args": [
+      { "op": "eq", "property": "acme:Status", "value": "approved" },
+      { "op": "le", "property": "acme:Amount", "value": 500 }
+    ]
+  },
+  "fulltext": "annual report"
+}
+```
 
 ## Copyright and Licensing
 
