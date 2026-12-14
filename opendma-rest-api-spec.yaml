@@ -247,7 +247,7 @@ components:
             - Double
             - Boolean
             - DateTime
-            - Blob
+            - Binary
             - Reference
             - Content
             - Id
