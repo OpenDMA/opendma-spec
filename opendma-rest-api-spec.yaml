@@ -237,21 +237,21 @@ components:
           example: opendma:Title
         type:
           type: string
-          example: String
+          example: STRING
           enum:
-            - String
-            - Integer
-            - Short
-            - Long
-            - Float
-            - Double
-            - Boolean
-            - DateTime
-            - Binary
-            - Reference
-            - Content
-            - Id
-            - Guid
+            - STRING
+            - INTEGER
+            - SHORT
+            - LONG
+            - FLOAT
+            - DOUBLE
+            - BOOLEAN
+            - DATETIME
+            - BINARY
+            - REFERENCE
+            - CONTENT
+            - ID
+            - GUID
         multiValue:
           type: boolean
         readOnly:
