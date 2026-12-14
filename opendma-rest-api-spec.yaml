@@ -261,7 +261,7 @@ components:
         resolved:
           type: boolean
         value:
-          oneOf:
+          anyOf:
             - type: string
             - $ref: "#/components/schemas/ContentValue"
             - $ref: "#/components/schemas/GuidValue"
