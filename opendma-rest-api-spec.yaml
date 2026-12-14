@@ -209,6 +209,8 @@ components:
             example: cmis:sql
     Object:
       type: object
+      required:
+        - id
       description: |-
         Representation of a single OpenDMA object. Can be nested as the value of a property.
       properties:
@@ -276,6 +278,9 @@ components:
             - $ref: "#/components/schemas/ReferenceEnumeration"
     ContentValue:
       type: object
+      required:
+        - id
+        - size
       properties:
         id:
           type: string
@@ -284,6 +289,9 @@ components:
           format: int64
     GuidValue:
       type: object
+      required:
+        - objectId
+        - repositoryId
       properties:
         objectId:
           type: string
@@ -293,6 +301,8 @@ components:
           example: sample-repo
     ReferenceEnumeration:
       type: object
+      required:
+        - items
       properties:
         items:
           type: array
@@ -300,6 +310,7 @@ components:
             $ref: "#/components/schemas/Object"
         next:
           type: string
+          nullable: true
           example: 30516c78203e
     SearchRequest:
       type: object
