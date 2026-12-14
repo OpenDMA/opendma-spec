@@ -312,8 +312,10 @@ components:
           example: SELECT * FROM cmis:document WHERE cmis:name = 'hello, world!'
     SearchResponse:
       type: object
+      required:
+        - items
       properties:
-        tems:
+        items:
           type: array
           items:
             $ref: "#/components/schemas/Object"
