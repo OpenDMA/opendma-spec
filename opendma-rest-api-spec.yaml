@@ -51,6 +51,36 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ObjectResponse'
+  /opendma/type:
+    get:
+      tags:
+        - Objects
+      summary: Retrieve Class Info
+      description: |-
+        Returns the class info object for the class or aspect with the specified qualified name
+        in the requested repository. The `opendma:Aspect` property indicates whether the type
+        is an aspect.
+      operationId: getType
+      parameters:
+        - $ref: '#/components/parameters/RepositoryIdQuery'
+        - name: qname
+          in: query
+          description: Qualified name of the class or aspect, with the namespace and name separated by a colon.
+          required: true
+          style: form
+          allowReserved: false
+          schema:
+            type: string
+            pattern: '^[^:]+(:[^:]+)+$'
+          example: opendma:Document
+        - $ref: '#/components/parameters/Include'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObjectResponse'
+        '400':
+          description: A required query parameter is missing or the qualified name is malformed.
+        '404':
+          description: The repository or the requested class or aspect is unavailable.
   /opendma/search:
     post:
       tags:
