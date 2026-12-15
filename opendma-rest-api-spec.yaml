@@ -51,6 +51,35 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ObjectResponse'
+  /opendma/obj-by-path:
+    get:
+      tags:
+        - Objects
+      summary: Retrieve Object by Path
+      description: Returns the object at the given path in the requested repository.
+      operationId: getObjectByPath
+      parameters:
+        - $ref: '#/components/parameters/RepositoryIdQuery'
+        - name: path
+          in: query
+          description: |-
+            Object path as interpreted by the repository. Serialize it as a UTF-8 percent-encoded
+            query parameter value. The server passes the decoded path to the repository without
+            further decoding or normalization.
+          required: true
+          style: form
+          allowReserved: false
+          schema:
+            type: string
+          example: /Finance/Q1 Report.pdf
+        - $ref: '#/components/parameters/Include'
+      responses:
+        '200':
+          $ref: '#/components/responses/ObjectResponse'
+        '400':
+          description: A required query parameter is missing.
+        '404':
+          description: The repository or the object at the requested path is unavailable.
   /opendma/type:
     get:
       tags:
