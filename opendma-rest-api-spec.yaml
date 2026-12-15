@@ -1,10 +1,38 @@
 openapi: 3.0.4
 info:
   title: OpenDMA 0.9 DRAFT
+  description: |-
+    ## Authentication
+
+    Send credentials in the `Authorization` header over HTTPS. OpenDMA defines HTTP
+    Basic and Bearer as alternative authentication schemes. A deployment may enable
+    either or both and should document which it accepts. The same rules apply to the
+    service descriptor and to current and legacy routes. A client can discover the
+    applicable HTTP authentication schemes from the `WWW-Authenticate` challenges
+    on a `401` response.
+
+    OAuth 2.0 access tokens are the recommended Bearer credentials, including those
+    obtained through an OpenID Connect sign-in. OpenDMA defines the qualified name
+    `oauth:access` for an OAuth 2.0 access token intended for the OpenDMA API.
+
+    Each endpoint that accepts Bearer credentials configures a default OpenDMA token
+    type for its authentication provider. Endpoints that use OAuth 2.0 access tokens
+    configure `oauth:access` as that type. A deployment may configure another token
+    type, such as a vendor-specific ECM ticket. The client sends the token in the Bearer
+    header without a token type selector. The deployment defines token formats, trusted
+    issuers, token acquisition and refresh, and validation.
+
+    A deployment may also support its own SSO mechanism, such as a browser session
+    cookie or a trusted authentication gateway. Its OpenAPI description should document
+    client-visible SSO requirements and list the authentication alternatives actually
+    enabled for that deployment.
   license:
     name: Open Web Foundation Agreement 1.0 (Patent and Copyright Grants)
     url: https://www.openwebfoundation.org/the-agreements/the-owf-1-0-agreements-granted-claims/owfa-1-0
   version: 0.9
+security:
+  - basicAuth: []
+  - bearerAuth: []
 tags:
   - name: Service
   - name: Objects
@@ -24,6 +52,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceDescriptor'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/repo:
@@ -41,6 +73,10 @@ paths:
           $ref: '#/components/responses/ObjectResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
@@ -61,6 +97,10 @@ paths:
           $ref: '#/components/responses/ObjectResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
@@ -92,6 +132,10 @@ paths:
           $ref: '#/components/responses/ObjectResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
@@ -124,6 +168,10 @@ paths:
           $ref: '#/components/responses/ObjectResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
@@ -142,6 +190,10 @@ paths:
           $ref: '#/components/responses/SearchResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '415':
@@ -165,6 +217,10 @@ paths:
           $ref: '#/components/responses/ContentResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
@@ -185,6 +241,10 @@ paths:
           $ref: '#/components/responses/ObjectResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
@@ -206,6 +266,10 @@ paths:
           $ref: '#/components/responses/ObjectResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
@@ -227,6 +291,10 @@ paths:
           $ref: '#/components/responses/SearchResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '415':
@@ -251,11 +319,33 @@ paths:
           $ref: '#/components/responses/ContentResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AccessDenied'
         '404':
           $ref: '#/components/responses/ResourceNotFound'
         '500':
           $ref: '#/components/responses/ServiceFailure'
 components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        Username and password using [HTTP Basic (RFC 7617)](https://www.rfc-editor.org/rfc/rfc7617.html)
+        over HTTPS. Clients use UTF-8 for credentials. A Basic challenge includes a
+        realm and advertises `charset="UTF-8"`.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |-
+        A deployment-supported credential, such as an ECM ticket or an OAuth access token,
+        sent using the
+        [Bearer header syntax (RFC 6750)](https://www.rfc-editor.org/rfc/rfc6750.html#section-2.1)
+        over HTTPS. The token must use the Bearer credential syntax and be accepted by
+        the endpoint. In an OpenID Connect deployment, use an access token intended
+        for this API.
   parameters:
     RepositoryIdQuery:
       name: repoId
@@ -382,11 +472,47 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+    AuthenticationRequired:
+      description: |-
+        The request lacks acceptable authentication credentials. Use problem type
+        `https://opendma.org/problems/authentication-required`. The response must
+        include at least one `WWW-Authenticate` challenge applicable to the endpoint.
+        Keep the problem description generic and omit credentials and validation details.
+      headers:
+        WWW-Authenticate:
+          required: true
+          description: |-
+            One or more applicable HTTP authentication challenges. Multiple challenges
+            may be sent in a single header field or in separate header fields.
+          schema:
+            type: string
+          example: 'Basic realm="OpenDMA", charset="UTF-8", Bearer realm="OpenDMA"'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://opendma.org/problems/authentication-required
+            title: Authentication required
+            status: 401
+    AccessDenied:
+      description: |-
+        The authenticated caller lacks permission for the operation or resource.
+        Use problem type `https://opendma.org/problems/access-denied`. The service
+        may return `404` when it conceals the existence of the requested resource.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://opendma.org/problems/access-denied
+            title: Access denied
+            status: 403
     ResourceNotFound:
       description: |-
-        The requested repository or resource is unavailable. Use problem type
-        `https://opendma.org/problems/not-found`. An opaque content ID that resolves to no
-        content stream is treated as an unavailable resource.
+        The requested repository or resource is unavailable or its existence is concealed.
+        Use problem type `https://opendma.org/problems/not-found`. An opaque content ID
+        that resolves to no content stream is treated as an unavailable resource.
       content:
         application/problem+json:
           schema:
