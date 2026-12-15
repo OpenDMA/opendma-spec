@@ -24,6 +24,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceDescriptor'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/repo:
     get:
       tags:
@@ -37,6 +39,12 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ObjectResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/obj:
     get:
       tags:
@@ -51,6 +59,12 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ObjectResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/obj-by-path:
     get:
       tags:
@@ -77,9 +91,11 @@ paths:
         '200':
           $ref: '#/components/responses/ObjectResponse'
         '400':
-          description: A required query parameter is missing.
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: The repository or the object at the requested path is unavailable.
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/type:
     get:
       tags:
@@ -107,9 +123,11 @@ paths:
         '200':
           $ref: '#/components/responses/ObjectResponse'
         '400':
-          description: A required query parameter is missing or the qualified name is malformed.
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: The repository or the requested class or aspect is unavailable.
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/search:
     post:
       tags:
@@ -122,6 +140,16 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/SearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/QuerySyntaxError'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/bin:
     get:
       tags:
@@ -135,6 +163,12 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ContentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/obj/{repoId}:
     get:
       tags:
@@ -149,6 +183,12 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ObjectResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/obj/{repoId}/{objId}:
     get:
       tags:
@@ -164,6 +204,12 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ObjectResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/search/{repoId}:
     post:
       tags:
@@ -179,6 +225,16 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/SearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/QuerySyntaxError'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
   /opendma/bin/{repoId}/{contentId}:
     get:
       tags:
@@ -193,6 +249,12 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/ContentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/ServiceFailure'
 components:
   parameters:
     RepositoryIdQuery:
@@ -257,13 +319,14 @@ components:
         the response. If missing, the server selects a list of properties which have a low cost
         for the backing content management system as well as a high probability of being useful.
 
-        The special string "default"  triggers the inclusion of those properties even if this
-        parameter is given, making the properties named in  this list additiove. Otherwise, only
-        the properties in this list are returned.
+        An explicit list selects only the named properties. The special string "default" adds
+        the server's default properties. An explicitly requested property that does not exist on
+        the object is omitted from the response.
 
-        Each property name can be prefixed with the next token of an object enumeration, if this
-        property is a multi valued reference property. This token is ignored otherwise. The prefix
-        is separated by the at `@` character.
+        For a multi-valued reference property, the property name can be prefixed with the
+        continuation token from the previous page, separated by the at `@` character. If the
+        token cannot be applied to that object and property, the server returns `400` with
+        problem type `https://opendma.org/problems/invalid-continuation-token`.
 
         The semicolon `;` and at `@` characters within the qualified name or next token are
         escaped with the backslash `\` character.
@@ -294,19 +357,118 @@ components:
           schema:
             $ref: '#/components/schemas/Object'
     SearchResponse:
-      description: successful operation
+      description: Matching objects. A search with no matches returns an empty items array.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/SearchResponse'
     ContentResponse:
-      description: successful operation
+      description: |-
+        Binary content, including a zero-length stream when the content is empty. A read failure
+        after transmission starts must result in an incomplete transfer, which the client treats
+        as a failed download.
       content:
         application/octet-stream:
           schema:
             type: string
             format: binary
+    BadRequest:
+      description: |-
+        A required input is missing or malformed, the request body does not match its schema,
+        or an include continuation token cannot be applied. Use problem type
+        `https://opendma.org/problems/invalid-request` for request validation errors and
+        `https://opendma.org/problems/invalid-continuation-token` for continuation token errors.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ResourceNotFound:
+      description: |-
+        The requested repository or resource is unavailable. Use problem type
+        `https://opendma.org/problems/not-found`. An opaque content ID that resolves to no
+        content stream is treated as an unavailable resource.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    UnsupportedMediaType:
+      description: |-
+        The search request body uses an unsupported media type. Use problem type
+        `https://opendma.org/problems/unsupported-media-type`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    QuerySyntaxError:
+      description: |-
+        The request passed validation, but OpenDMA rejected the query expression or reported
+        an unsupported query language through `QuerySyntax`. Include the client-facing
+        message from that failure in `detail`. If the failure has no message, provide a
+        description of the query error.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/QuerySyntaxProblem'
+          example:
+            type: https://opendma.org/problems/query-syntax
+            title: Query syntax error
+            status: 422
+            detail: Expected a closing parenthesis at position 24.
+    ServiceFailure:
+      description: |-
+        An OpenDMA service failure or an unexpected server error prevented completion. Use
+        problem type `https://opendma.org/problems/service-failure`. This includes a failure
+        to read an advertised content property as content before transmission has started.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
   schemas:
+    ProblemDetails:
+      type: object
+      description: Problem Details for HTTP APIs as defined in RFC 9457.
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI identifying the type of problem.
+        title:
+          type: string
+          description: Short, human-readable summary of the problem type.
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+          description: HTTP status code of the response.
+        detail:
+          type: string
+          description: Human-readable explanation of this occurrence.
+        instance:
+          type: string
+          description: URI reference identifying this occurrence.
+    QuerySyntaxProblem:
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          required:
+            - detail
+          properties:
+            type:
+              type: string
+              enum:
+                - https://opendma.org/problems/query-syntax
+            status:
+              type: integer
+              enum:
+                - 422
+            detail:
+              type: string
+              minLength: 1
+              description: Diagnostic from the search failure that helps the caller correct the query.
     ServiceDescriptor:
       type: object
       description: Information about this service
@@ -454,12 +616,18 @@ components:
               example: main/sub
     LegacySearchRequest:
       type: object
+      required:
+        - language
+        - query
       properties:
         language:
           type: string
+          description: Qualified name of the query language.
+          pattern: '^[^:]+(:[^:]+)+$'
           example: cmis:sql
         query:
           type: string
+          description: Query expression in the specified language.
           example: SELECT * FROM cmis:document WHERE cmis:name = 'hello, world!'
     SearchResponse:
       type: object
