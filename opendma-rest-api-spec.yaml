@@ -26,6 +26,17 @@ info:
     cookie or a trusted authentication gateway. Its OpenAPI description should document
     client-visible SSO requirements and list the authentication alternatives actually
     enabled for that deployment.
+
+    ## Audit correlation
+
+    Clients SHOULD send `X-Correlation-ID` on each request for which they know the
+    originating activity, such as a chat or a client application session. The same
+    value can correlate multiple operations that belong to that activity.
+
+    Services SHOULD preserve the value when forwarding the operation to downstream
+    services that support audit correlation and pass it to the backing ECM's audit
+    mechanism where supported. Audit records should distinguish this caller-reported
+    value from the authenticated identity. Requests may omit the header.
   license:
     name: Open Web Foundation Agreement 1.0 (Patent and Copyright Grants)
     url: https://www.openwebfoundation.org/the-agreements/the-owf-1-0-agreements-granted-claims/owfa-1-0
@@ -39,6 +50,8 @@ tags:
   - name: Content
 paths:
   /opendma:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Service
@@ -59,6 +72,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/repo:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Objects
@@ -82,6 +97,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/obj:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Objects
@@ -106,6 +123,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/obj-by-path:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Objects
@@ -141,6 +160,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/type:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Objects
@@ -177,6 +198,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/search:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     post:
       tags:
         - Objects
@@ -203,6 +226,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/bin:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Content
@@ -226,6 +251,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/obj/{repoId}:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Objects
@@ -250,6 +277,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/obj/{repoId}/{objId}:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Objects
@@ -275,6 +304,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/search/{repoId}:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     post:
       tags:
         - Objects
@@ -304,6 +335,8 @@ paths:
         '500':
           $ref: '#/components/responses/ServiceFailure'
   /opendma/bin/{repoId}/{contentId}:
+    parameters:
+      - $ref: '#/components/parameters/AuditCorrelationId'
     get:
       tags:
         - Content
@@ -347,6 +380,18 @@ components:
         the endpoint. In an OpenID Connect deployment, use an access token intended
         for this API.
   parameters:
+    AuditCorrelationId:
+      name: X-Correlation-ID
+      in: header
+      description: |-
+        Opaque, caller-supplied Unicode identifier for the activity that originated
+        this operation. Serialize it as a single
+        [RFC 9651 Display String](https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.8).
+        OpenDMA imposes no format on the decoded identifier.
+      required: false
+      schema:
+        type: string
+      example: '%"chat/Finan%c3%a7as/42"'
     RepositoryIdQuery:
       name: repoId
       in: query
