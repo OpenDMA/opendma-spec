@@ -31,7 +31,8 @@ info:
 
     Clients SHOULD send `X-Correlation-ID` on each request for which they know the
     originating activity, such as a chat or a client application session. The same
-    value can correlate multiple operations that belong to that activity.
+    value can correlate multiple operations that belong to that activity. Send the
+    identifier as one unquoted ASCII header value.
 
     Services SHOULD preserve the value when forwarding the operation to downstream
     services that support audit correlation and pass it to the backing ECM's audit
@@ -384,14 +385,15 @@ components:
       name: X-Correlation-ID
       in: header
       description: |-
-        Opaque, caller-supplied Unicode identifier for the activity that originated
-        this operation. Serialize it as a single
-        [RFC 9651 Display String](https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.8).
-        OpenDMA imposes no format on the decoded identifier.
+        Opaque, caller-supplied identifier for the activity that originated this
+        operation. Use a single non-empty value consisting of visible US-ASCII
+        characters and optional internal spaces. Send the value verbatim, without
+        adding quotes or applying an encoding.
       required: false
       schema:
         type: string
-      example: '%"chat/Finan%c3%a7as/42"'
+        pattern: '^[!-~]([ -~]*[!-~])?$'
+      example: chat/42
     RepositoryIdQuery:
       name: repoId
       in: query
