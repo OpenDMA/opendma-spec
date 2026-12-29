@@ -91,6 +91,9 @@ Java and Spring based server that exposes an OpenDMA repository as RESTful servi
 **[opendma-python-remote](https://github.com/OpenDMA/opendma-python-remote)**  
 Python REST client for accessing OpenDMA repositories.
 
+**[opendma-csharp-remote](https://github.com/OpenDMA/opendma-csharp-remote)**  
+C# / .net REST client for accessing OpenDMA repositories.
+
 **[opendma-java-xmlexporter](https://github.com/OpenDMA/opendma-java-xmlexporter)**  
 Exports an OpenDMA repository as an XML file which can be used with opendma-java-xmlrepo.
 
@@ -101,6 +104,20 @@ Java GUI application for OpenDMA repositories.
 
 **[opendma-java-tutorial](https://github.com/OpenDMA/opendma-java-tutorial)**  
 Complete tutorial demonstrating OpenDMA concepts with examples. Uses the opendma-java-xmlrepo as backend.
+
+## AI Framework integrations
+
+Ready-to-use integrations into popular AI frameworks make content stored in ECM systems available
+as native framework objects ready to be used in ingestion pipelines, RAG systems, agent tools, and more.
+
+**[langchain-opendma](https://github.com/OpenDMA/langchain-opendma)**  
+Document Loaders, Retrievers and agent Toolkit.
+
+**[llama-index-opendma](https://github.com/OpenDMA/llama-index-opendma)**  
+Document Readers, Retrievers and agent ToolSpec.
+
+**[opendma-haystack](https://github.com/OpenDMA/opendma-haystack)**  
+Fetcher, Retriever and agent Toolset.
 
 ## Key Features
 
