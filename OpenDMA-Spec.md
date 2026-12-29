@@ -1,8 +1,8 @@
 
 # OpenDMA – Open Document Management Architecture
 
-**Final**  
-Version: 0.9  
+**Draft**  
+Version: 0.10  
 Editor: Stefan Kopf  
 
 ## Preface
