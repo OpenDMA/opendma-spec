@@ -48,11 +48,11 @@ The specification is organized in multiple layers, where each layer builds upon 
 
 ## Specification Document
 
-Latest version: [OpenDMA 0.8](https://github.com/OpenDMA/opendma-spec/blob/0.8/OpenDMA-Spec.md)
+Latest version: [OpenDMA 0.9](https://github.com/OpenDMA/opendma-spec/blob/0.9/OpenDMA-Spec.md)
 
 Latest [working draft](https://github.com/OpenDMA/opendma-spec/blob/main/OpenDMA-Spec.md).
 
-Latest OpenAPI specification for a RESTful service: [0.8](https://github.com/OpenDMA/opendma-spec/blob/0.8/opendma-rest-api-spec.yaml).
+Latest OpenAPI specification for a RESTful service: [0.9](https://github.com/OpenDMA/opendma-spec/blob/0.9/opendma-rest-api-spec.yaml).
 ([working draft](https://github.com/OpenDMA/opendma-spec/blob/main/opendma-rest-api-spec.yaml))
 
 Previous versions are available as tags in this git repository.
